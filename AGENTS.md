@@ -16,7 +16,7 @@ team-wcv/SwiftTerm is the team's public fork of Miguel de Icaza's SwiftTerm, an 
 ## Build and CI
 
 - Swift tools 6.0; iOS 17, macOS 14, tvOS 15, visionOS 1.
-- Before merging, run team-wcv/.github `scripts/swift-ci.sh -C <this checkout> --platforms macos,ios --receipt` (`--host auto` runs it on the least-loaded team Mac). It posts the `local-ci/swift` receipt merges need. Hosted CI is normally off for pushes and pull requests; dispatch it only with a reason and the `ci-run.sh` cost estimate in the ticket, and never change `CI_HOSTED` yourself. The rules are in team-wcv/repo-policy `docs/ci-cost-policy.md`.
+- Before merging, run team-wcv/.github `scripts/swift-ci.sh -C <this checkout> --platforms macos,ios --receipt` on a Mac that is not in daily use (this repository has no Fleet recipe yet). It posts the `local-ci/swift` receipt merges need. Hosted CI is normally off for pushes and pull requests; dispatch it only with a reason and the `ci-run.sh` cost estimate in the ticket, and never change `CI_HOSTED` yourself. The rules are in team-wcv/repo-policy `docs/ci-cost-policy.md`.
 - Unlike the kits, the workflows are inline and listed in repo-policy `policies/inline-workflow-exceptions.json`: `build.yml` also builds the sample MacTerminal and iOSTerminal apps; `tag.yml` mirrors the shared tag-after-CI gate by hand (a public repo cannot call the org's private reusables), so keep the two in step; `docc.yml` publishes the DocC site from `main` or on dispatch. `build.yml`'s name and path are load-bearing for `tag.yml`. Local CI doesn't build the sample apps.
 
 ## Releases
