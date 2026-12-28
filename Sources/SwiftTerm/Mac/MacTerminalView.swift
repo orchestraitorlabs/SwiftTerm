@@ -220,6 +220,10 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
 
     func scheduleDisplayFrame() {
         guard pendingDisplay else { return }
+        // Nothing of a hidden view reaches the screen, so its output waits as one pending
+        // update until viewDidUnhide() instead of costing one per chunk. A delegate that
+        // follows the changed rows still hears of each.
+        if isHiddenOrHasHiddenAncestor, !notifyUpdateChanges { return }
         guard let window, window.occlusionState.contains(.visible), !isHiddenOrHasHiddenAncestor else {
             updateDisplay()
             return
@@ -826,6 +830,7 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
 
     open override func viewDidUnhide() {
         super.viewDidUnhide()
+        if pendingDisplay { scheduleDisplayFrame() }
 #if canImport(MetalKit)
         if isMetalRendererEligibleForRetry {
             requestMetalDisplay()
