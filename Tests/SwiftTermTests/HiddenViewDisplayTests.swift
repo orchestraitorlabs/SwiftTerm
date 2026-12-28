@@ -25,6 +25,17 @@ struct HiddenViewDisplayTests {
         #expect(view.getTerminal().getUpdateRange() == nil, "Taken once it shows")
     }
 
+    @Test func turningOnChangeNotificationsReleasesAHeldUpdate() {
+        let view = TerminalView(frame: CGRect(x: 0, y: 0, width: 400, height: 200))
+        view.isHidden = true
+        view.getTerminal().feed(text: "hello")
+        view.pendingDisplay = true
+        view.scheduleDisplayFrame()
+        #expect(view.pendingDisplay)
+        view.notifyUpdateChanges = true
+        #expect(!view.pendingDisplay, "Later output can queue an update again")
+    }
+
     @Test func aDelegateFollowingChangesHearsOfThemWhileHidden() {
         let view = TerminalView(frame: CGRect(x: 0, y: 0, width: 400, height: 200))
         view.notifyUpdateChanges = true

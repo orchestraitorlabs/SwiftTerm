@@ -1240,7 +1240,12 @@ open class TerminalView: NSView, NSTextInputClient, NSUserInterfaceValidations, 
      * If set to true, this will call the TerminalViewDelegate's rangeChanged method
      * when there are changes that are being performed on the UI
      */
-    public var notifyUpdateChanges = false
+    public var notifyUpdateChanges = false {
+        didSet {
+            // An update held back while hidden is reported now, and those after it can queue.
+            if notifyUpdateChanges, !oldValue { scheduleDisplayFrame() }
+        }
+    }
 
     func updateDebugDisplay()
     {
