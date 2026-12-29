@@ -8,7 +8,7 @@ SwiftTerm is a **team-wcv maintained fork** of [migueldeicaza/SwiftTerm](https:/
 
 | | Upstream | Fork |
 |--|---------|------|
-| **Repo** | `migueldeicaza/SwiftTerm` | `team-wcv/SwiftTerm` |
+| **Repo** | `migueldeicaza/SwiftTerm` | `orchestraitorlabs/SwiftTerm` |
 | **Maintainer** | Miguel de Icaza | team-wcv |
 | **Primary consumers** | Community (Secure Shellfish, La Terminal, CodeEdit, etc.) | TerminalKit, OrchestraitorApp |
 
@@ -117,10 +117,10 @@ SwiftTerm does not publish tagged releases with semantic versions. Consumers (Te
 
 ```swift
 // Pin to branch
-.package(url: "https://github.com/team-wcv/SwiftTerm.git", branch: "main")
+.package(url: "https://github.com/orchestraitorlabs/SwiftTerm.git", branch: "main")
 
 // Pin to specific commit
-.package(url: "https://github.com/team-wcv/SwiftTerm.git", revision: "abc1234")
+.package(url: "https://github.com/orchestraitorlabs/SwiftTerm.git", revision: "abc1234")
 ```
 
 When a stable release process is adopted, this document will be updated with version tagging conventions.

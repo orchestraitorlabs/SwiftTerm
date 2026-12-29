@@ -24,7 +24,7 @@ on:
       - '.github/PULL_REQUEST_TEMPLATE.md'
   # The macOS job runs on pull requests only while the repository variable
   # SWIFT_KIT_CI_ON_PULL_REQUEST is 'true', which needs a recorded cost exception
-  # (team-wcv/repo-policy docs/ci-cost-policy.md rule 1). Otherwise it skips.
+  # (orchestraitorlabs/repo-policy docs/ci-cost-policy.md rule 1). Otherwise it skips.
   pull_request:
     branches: [develop]
   workflow_dispatch:
@@ -51,7 +51,7 @@ concurrency:
   cancel-in-progress: true
 
 # Inline per the G3b exception (sample Xcode projects), so it does not call
-# team-wcv/.github swift-kit-ci-platforms.yml. It uses the same toolchain rule:
+# orchestraitorlabs/.github swift-kit-ci-platforms.yml. It uses the same toolchain rule:
 # exact Xcode 27.0 on the xcode-27 image, failing if that bundle is missing.
 # A dispatch's `platforms` choice gates the macOS and iOS steps.
 #
