@@ -5,7 +5,7 @@ runtimes:
   vm:
     type: script
     lanes:
-      swift:
+      swift-hosted:
         build:
           - name: pins
             run: /bin/bash scripts/ci/fleet-swift-lane pins
