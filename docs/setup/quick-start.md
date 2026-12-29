@@ -12,7 +12,7 @@ In your `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/team-wcv/SwiftTerm.git", branch: "main")
+    .package(url: "https://github.com/orchestraitorlabs/SwiftTerm.git", branch: "main")
 ]
 ```
 
