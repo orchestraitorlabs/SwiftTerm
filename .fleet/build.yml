@@ -1,0 +1,29 @@
+# Native Mac builds only. Neither lane registers a GitHub Actions runner.
+name: swiftterm
+platforms: [darwin/arm64]
+runtimes:
+  vm:
+    type: script
+    lanes:
+      swift-hosted:
+        build:
+          - name: pins
+            run: /bin/bash scripts/ci/fleet-swift-lane pins
+          - name: macos
+            run: /bin/bash scripts/ci/fleet-swift-lane macos
+          - name: ios
+            run: /bin/bash scripts/ci/fleet-swift-lane ios
+        run:
+          script:
+            entrypoint: /usr/bin/true
+      mac-proof:
+        build:
+          - name: pins
+            run: /bin/bash scripts/ci/fleet-swift-lane pins
+          - name: macos
+            run: /bin/bash scripts/ci/fleet-swift-lane macos
+          - name: ios
+            run: /bin/bash scripts/ci/fleet-swift-lane ios
+        run:
+          script:
+            entrypoint: /usr/bin/true

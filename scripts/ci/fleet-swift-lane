@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# Native CI uses a per-run working directory shared by the build steps.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+work="${TMPDIR:?Expected the macOS worker temporary directory}/kit"
+mkdir -p "$work"
+USER="$(id -un)"
+export USER LANG="${LANG:-en_US.UTF-8}"
+export LOGNAME="$USER"
+ulimit -Sn 65536 2>/dev/null || true
+# Fleet already sandboxes the whole process. SwiftPM cannot nest another
+# sandbox around a manifest or a build tool plug-in on macOS.
+options=(--force-resolved-versions --disable-sandbox --cache-path "$work/cache" --security-path "$work/security")
+
+cross_build() {
+  local sdk="$1" platform="$2" triple="$3" scratch="$work/$3" object
+  swift build "${options[@]}" --scratch-path "$scratch" --triple "$triple" \
+    --sdk "$(xcrun --sdk "$sdk" --show-sdk-path)" --target SwiftTerm
+  # Plug-ins also compile host objects. Check the library itself so the
+  # existence of a host tool cannot masquerade as a successful cross-build.
+  object="$(find "$scratch" -type f -path '*/SwiftTerm.build/*.o' -print -quit)"
+  if [[ -z "$object" ]] || ! xcrun vtool -arch "${triple%%-*}" -show-build "$object" |
+      awk -v wanted="$platform" '$1 == "platform" && $2 == wanted { found=1 } END { exit !found }'; then
+    echo "Expected a SwiftTerm object for $platform ($triple) in $scratch" >&2
+    exit 1
+  fi
+}
+
+case "${1:-}" in
+  pins)
+    swift package "${options[@]}" --scratch-path "$work/macos" dump-package > "$work/package.json"
+    python3 -I - "$work/package.json" <<'PY'
+import json
+import re
+import sys
+from pathlib import Path
+
+expected = {
+    "swift-argument-parser": ("https://github.com/apple/swift-argument-parser", lambda r: bool(r.get("range"))),
+    "swift-docc-plugin": ("https://github.com/apple/swift-docc-plugin", lambda r: bool(r.get("range"))),
+}
+seen = set()
+for dep in json.loads(Path(sys.argv[1]).read_text())["dependencies"]:
+    sources = dep.get("sourceControl", [])
+    if len(sources) != 1:
+        sys.exit("Expected one remote source per package")
+    source = sources[0]
+    name = source["identity"].lower()
+    remote = source["location"]["remote"][0]["urlString"]
+    requirement = source["requirement"]
+    if name in seen or name not in expected:
+        sys.exit(f"Unexpected or duplicate dependency {name}")
+    seen.add(name)
+    url, constraint = expected[name]
+    if remote.removesuffix(".git") != url:
+        sys.exit(f"Unexpected source for {name}, expected {url}")
+    if not constraint(requirement):
+        sys.exit(f"Review the changed constraint on {name}: {requirement}")
+if seen != set(expected):
+    sys.exit(f"Missing dependencies: {sorted(set(expected) - seen)}")
+pins = json.loads(Path("Package.resolved").read_text())["pins"]
+for pin in pins:
+    state = pin["state"]
+    if not state.get("version") or not re.fullmatch("[a-f0-9]{40}", state.get("revision", "")):
+        sys.exit(f"Expected a released version and full revision for {pin['identity']}")
+if not seen.issubset({pin["identity"] for pin in pins}):
+    sys.exit("Package.resolved is missing a direct dependency")
+PY
+    ;;
+  macos)
+    swift build "${options[@]}" --scratch-path "$work/macos"
+    swift build "${options[@]}" --scratch-path "$work/macos" --build-tests
+    swift test "${options[@]}" --scratch-path "$work/macos" --skip-build
+    ;;
+  ios)
+    cross_build iphonesimulator IOSSIMULATOR arm64-apple-ios17.0-simulator
+    cross_build iphonesimulator IOSSIMULATOR x86_64-apple-ios17.0-simulator
+    ;;
+  *) echo "Unknown build step: ${1:-missing}" >&2; exit 2 ;;
+esac
